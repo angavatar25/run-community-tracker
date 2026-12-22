@@ -9,7 +9,13 @@ import { useRouter } from "next/navigation";
 export default function Home() {
   const router = useRouter()
 
-  const { countActivePartnership, countTotalPartnership, getActivePartnership, getTotalPartnership } = usePartnership();
+  const {
+    countActivePartnership,
+    countTotalPartnership,
+    getActivePartnership,
+    getTotalPartnership,
+    landingPagePartnershipList,
+  } = usePartnership();
 
   useEffect(() => {
     getActivePartnership('active');
@@ -25,24 +31,15 @@ export default function Home() {
     <>
       <h2 className="text-2xl font-bold mb-4">Dashboard</h2>
       <div className="grid grid-cols-2 gap-6">
-        <ItemGeneral 
-          title="Total Partnerships"
-          desc={`Total partnerships: ${countTotalPartnership}`}
-          action={goToPartnershipPage}
-          actionLabel="See list"
-        />
-        <ItemGeneral 
-          title="Active Partnerships"
-          desc={`Active partnerships: ${countActivePartnership.active}`}
-          action={goToPartnershipPage}
-          actionLabel="See active"
-        />
-        <ItemGeneral 
-          title="Upcoming Partnerships"
-          desc={`Upcoming partnerships: ${countActivePartnership.upcoming}`}
-          action={goToPartnershipPage}
-          actionLabel="See upcoming"
-        />
+        {landingPagePartnershipList.map(item => (
+          <ItemGeneral 
+            key={item.id}
+            title={item.title}
+            desc={item.desc}
+            action={goToPartnershipPage}
+            actionLabel={item.actionLabel}
+          />
+        ))}
       </div>
     </>
   );

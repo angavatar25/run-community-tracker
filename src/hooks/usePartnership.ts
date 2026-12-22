@@ -19,6 +19,27 @@ const usePartnership = () => {
 
   const [loadSuggestions, setLoadSuggestions] = useState<boolean>(false);
 
+  const landingPagePartnershipList = [
+    {
+      id: "1",
+      title: 'Total Partnerships',
+      desc: `Total partnerships: ${countTotalPartnership}`,
+      actionLabel: "See list"
+    },
+    {
+      id: "2",
+      title: 'Active Partnerships',
+      desc: `Active partnerships: ${countActivePartnership.active}`,
+      actionLabel: "See active"
+    },
+    {
+      id: "3",
+      title: 'Upcoming Partnerships',
+      desc: `Upcoming partnerships: ${countActivePartnership.upcoming}`,
+      actionLabel: "See upcoming"
+    }
+  ];
+
   const getPartnershipList = async () => {
     const { data, error } = await supabase.from("partnership").select("*");
     
@@ -148,6 +169,7 @@ const usePartnership = () => {
     countActivePartnership,
     getTotalPartnership,
     countTotalPartnership,
+    landingPagePartnershipList,
   };
 };
 
