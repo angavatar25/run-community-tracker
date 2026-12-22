@@ -6,12 +6,39 @@ import { generateResponse } from "@/helper/gemini";
 const usePartnership = () => {
   const supabase = createClient();
 
+  const [countActivePartnership, setCountActivePartnership] = useState<{active: number, upcoming: number}>({
+    active: 0,
+    upcoming: 0,
+  });
+  const [countTotalPartnership, setCountTotalPartnership] = useState<number>(0);
+
   const [partnershipList, setPartnershipList] = useState<Partnership[]>([]);
   const [partnershipDetail, setPartnershipDetail] = useState<Partnership | null>(null);
 
   const [geminiResponse, setGeminiResponse] = useState<string | null>(null);
 
   const [loadSuggestions, setLoadSuggestions] = useState<boolean>(false);
+
+  const landingPagePartnershipList = [
+    {
+      id: "1",
+      title: 'Total Partnerships',
+      desc: `Total partnerships: ${countTotalPartnership}`,
+      actionLabel: "See list"
+    },
+    {
+      id: "2",
+      title: 'Active Partnerships',
+      desc: `Active partnerships: ${countActivePartnership.active}`,
+      actionLabel: "See active"
+    },
+    {
+      id: "3",
+      title: 'Upcoming Partnerships',
+      desc: `Upcoming partnerships: ${countActivePartnership.upcoming}`,
+      actionLabel: "See upcoming"
+    }
+  ];
 
   const getPartnershipList = async () => {
     const { data, error } = await supabase.from("partnership").select("*");
@@ -49,6 +76,47 @@ const usePartnership = () => {
     .finally(() => {
       setLoadSuggestions(false);
     });
+  };
+
+  const getActivePartnership = async (type: 'active' | 'upcoming') => {
+    let query = supabase
+      .from('partnership')
+      .select('*', { count: 'exact' }); // no head: true, so rows are returned
+
+    if (type === 'active') {
+      query = query.not('status', 'in', '(closed,rejected)');
+    } else {
+      query = query.in('status', ['new']); // .in() does accept an array
+    }
+
+    const { data, error, count } = await query;
+
+    if (error) throw error;
+
+    setCountActivePartnership(prev => ({
+      ...prev,
+      [type]: count ?? 0,
+    }));
+
+    return (data ?? []).map(item => ({
+      ...item, // already includes status
+      brandName: item.brand_name,
+      contactName: item.contact_name,
+      contactChannel: item.contact_channel,
+    }));
+  };
+
+  const getTotalPartnership = async () => {
+    const { data, error, count } = await supabase.from('partnership')
+      .select('*', { count: 'exact', head: true });
+
+    if (error) {
+      throw error;
+    }
+
+    setCountTotalPartnership(count ?? 0);
+
+    return count ?? 0;
   };
 
   const getPartershipDetail = async (id: string) => {
@@ -97,6 +165,11 @@ const usePartnership = () => {
     getSuggestionsRes,
     geminiResponse,
     loadSuggestions,
+    getActivePartnership,
+    countActivePartnership,
+    getTotalPartnership,
+    countTotalPartnership,
+    landingPagePartnershipList,
   };
 };
 

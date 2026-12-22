@@ -3,7 +3,7 @@
 import { GoogleGenAI } from "@google/genai";
 
 const ai = new GoogleGenAI({
-  apiKey: process.env.GEMINI_API_KEY,
+  apiKey: 'AQ.Ab8RN6KkUEh5Y6nawyOE03MyRyU3vbk9q9hIF2x5zDK642vj1Q',
 });
 
 const sleep = (ms: number) =>

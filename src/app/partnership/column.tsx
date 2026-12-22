@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button"
 const columnHelper = createColumnHelper<DataTableFeatures, Partnership>()
 
 export function useFillingColumns() {
-  const router = useRouter()
+  const router = useRouter();
 
   return React.useMemo(
     () =>
