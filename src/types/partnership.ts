@@ -1,4 +1,4 @@
-export type PartnershipStatus = "new" | "contacted" | "negotiating" | "confirmed" | "rejected" | "closed";
+export type PartnershipStatus = "new" | "contacted" | "negotiating" | "confirmed" | "rejected" | "closed" | string;
 
 export interface Partnership {
   id: string;

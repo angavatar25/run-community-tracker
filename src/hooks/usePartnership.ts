@@ -156,12 +156,46 @@ const usePartnership = () => {
     }
   }
 
+
+  const updatePartnershipData = async (
+    id: string,
+    payload: Partial<Partnership>
+  ) => {
+    const { data, error } = await supabase
+      .from("partnership")
+      .update({
+        brand_name: payload.brandName,
+        owner_name: payload.ownerName,
+        contact_channel: payload.contactChannel,
+        collaboration_type: payload.collaborationType,
+        status: payload.status,
+        notes: payload.notes,
+        messages: payload.messages,
+        contact_name: payload.contactName,
+      })
+      .eq("id", id)
+      .select()
+      .single();
+
+    if (error) {
+      throw error;
+    }
+
+    return {
+      success: true,
+      message: "Partnership updated successfully!",
+      data,
+    };
+  };
+
+
   return {
     getPartnershipList,
     partnershipList,
     getPartershipDetail,
     partnershipDetail,
     insertPartnershipData,
+    updatePartnershipData,
     getSuggestionsRes,
     geminiResponse,
     loadSuggestions,
