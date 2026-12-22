@@ -6,6 +6,12 @@ import { generateResponse } from "@/helper/gemini";
 const usePartnership = () => {
   const supabase = createClient();
 
+  const [countActivePartnership, setCountActivePartnership] = useState<{active: number, upcoming: number}>({
+    active: 0,
+    upcoming: 0,
+  });
+  const [countTotalPartnership, setCountTotalPartnership] = useState<number>(0);
+
   const [partnershipList, setPartnershipList] = useState<Partnership[]>([]);
   const [partnershipDetail, setPartnershipDetail] = useState<Partnership | null>(null);
 
@@ -49,6 +55,47 @@ const usePartnership = () => {
     .finally(() => {
       setLoadSuggestions(false);
     });
+  };
+
+  const getActivePartnership = async (type: 'active' | 'upcoming') => {
+    let query = supabase
+      .from('partnership')
+      .select('*', { count: 'exact' }); // no head: true, so rows are returned
+
+    if (type === 'active') {
+      query = query.not('status', 'in', '(closed,rejected)');
+    } else {
+      query = query.in('status', ['new']); // .in() does accept an array
+    }
+
+    const { data, error, count } = await query;
+
+    if (error) throw error;
+
+    setCountActivePartnership(prev => ({
+      ...prev,
+      [type]: count ?? 0,
+    }));
+
+    return (data ?? []).map(item => ({
+      ...item, // already includes status
+      brandName: item.brand_name,
+      contactName: item.contact_name,
+      contactChannel: item.contact_channel,
+    }));
+  };
+
+  const getTotalPartnership = async () => {
+    const { data, error, count } = await supabase.from('partnership')
+      .select('*', { count: 'exact', head: true });
+
+    if (error) {
+      throw error;
+    }
+
+    setCountTotalPartnership(count ?? 0);
+
+    return count ?? 0;
   };
 
   const getPartershipDetail = async (id: string) => {
@@ -97,6 +144,10 @@ const usePartnership = () => {
     getSuggestionsRes,
     geminiResponse,
     loadSuggestions,
+    getActivePartnership,
+    countActivePartnership,
+    getTotalPartnership,
+    countTotalPartnership,
   };
 };
 
